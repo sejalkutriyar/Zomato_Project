@@ -1,50 +1,90 @@
-# Zomato Ops Pro – Smart Kitchen + Delivery Hub (MERN Backend)
+# Zomato Ops Pro — Backend API
 
-## Setup Instructions
+Express 4 API for the Zomato Ops Pro console. See the [root README](../README.md) for the full
+project overview, deployment guide and shared environment variables.
 
-### Prerequisites
-- Node.js (v18+ recommended)
-- MongoDB (local or Atlas)
+## Requirements
 
-### Installation
-1. Open a terminal in the `Zomato/backend` directory.
-2. Install dependencies:
-   ```sh
-   npm install
-   ```
-3. Start MongoDB locally (or set your Atlas URI in `.env` as `MONGO_URI`).
-4. Start the backend server:
-   ```sh
-   npm run dev
-   ```
-   The backend will run on `http://localhost:5000` by default.
+- Node.js 20+
+- MongoDB Atlas or a local MongoDB instance
 
-## API Endpoints
+## Setup
 
-### Auth
-- `POST /api/login` — `{ username, password }` → `{ username, role, partnerId? }`
+```bash
+cd backend
+npm install
+cp .env.example .env    # fill MONGO_URI and JWT_SECRET
+npm run dev             # http://localhost:5000
+```
 
-### Orders (Manager)
-- `POST /api/orders` — Add order `{ orderId, items, prepTime }`
-- `GET /api/orders` — List all orders
-- `PUT /api/orders/:orderId/assign` — Assign delivery partner `{ partnerId }`
+Check the service:
 
-### Orders (Partner)
-- `GET /api/partner/:partnerId/order` — Get assigned order for partner
-- `PUT /api/orders/:orderId/status` — Update order status `{ nextStatus }`
+```bash
+curl http://localhost:5000/api/health
+# { "status": "ok", "db": "connected", ... }
+```
 
-## Business Logic
-- Prevent assigning same rider twice
-- Validate prep time and partner availability
-- Enforce sequential status flow: PREP → PICKED → ON_ROUTE → DELIVERED
-- Mark partner available after delivery
+## Scripts
 
-## Users (for demo)
-- Manager: `manager` / `manager123`
-- Rider 1: `rider1` / `rider123`
-- Rider 2: `rider2` / `rider123`
-- Rider 3: `rider3` / `rider123`
+| Command             | Description                                         |
+|---------------------|-----------------------------------------------------|
+| `npm run dev`       | Start with `node --watch`.                          |
+| `npm start`         | Start in production mode.                           |
+| `npm run seed`      | Create/update demo accounts.                        |
+| `npm run normalize` | Repair legacy order documents (times, rider names, active flags). |
 
----
+## Layout
 
-You can now connect your React frontend to these endpoints for full-stack coordination.
+```
+server.js                 bootstrap, DB connect, optional auto-seed, graceful shutdown
+src/
+  app.js                  express app, security middleware, /api/health, route mounts
+  config/env.js           env loading + validation (rejects weak secrets in production)
+  config/db.js            mongoose connection pool
+  middleware/auth.js      Bearer JWT verification, user load, requireRole()
+  middleware/error.js     404 + centralized error translation
+  models/User.js          roles, partnerId partial-unique index, password hashing
+  models/Order.js         status flow, rider partial-unique active index
+  controllers/            auth, order, partners logic
+  routes/                 auth.routes.js, order.routes.js, partner.routes.js, partners.routes.js
+  scripts/                seed.js, normalizeOrders.js
+```
+
+## API
+
+Base path `/api`. Protected routes require `Authorization: Bearer <token>`.
+
+| Method | Route                       | Access            |
+|--------|-----------------------------|-------------------|
+| POST   | `/auth/login`               | public            |
+| GET    | `/auth/me`                  | authenticated     |
+| GET    | `/orders`                   | manager           |
+| POST   | `/orders`                   | manager           |
+| PUT    | `/orders/:orderId/assign`   | manager           |
+| PUT    | `/orders/:orderId/status`   | manager, partner  |
+| GET    | `/partner/orders`           | partner           |
+| GET    | `/partners`                 | manager           |
+| GET    | `/health`                   | public            |
+
+## Business rules
+
+- Status advances strictly `PREP → PICKED → ON_ROUTE → DELIVERED`.
+- An order needs an assigned rider before its status can change.
+- A rider can hold only one active order; assignment is atomic and returns `409` when the rider is busy.
+- Riders may only update their own orders.
+- Delivering an order frees the rider for the next assignment.
+
+## Security
+
+- Passwords hashed with bcrypt; JWT signed with `JWT_SECRET` and expiring after `JWT_EXPIRES_IN`.
+- Helmet headers, CORS allow-list, compression, 16 kB JSON limit, global + login rate limits.
+- `.env` is git-ignored — commit only `.env.example`.
+
+## Demo accounts (auto-seeded in development)
+
+| Username  | Password    | Role     |
+|-----------|-------------|----------|
+| `manager` | `manager123`| manager  |
+| `rider1`  | `rider123`  | partner  |
+| `rider2`  | `rider123`  | partner  |
+| `rider3`  | `rider123`  | partner  |

@@ -1,0 +1,399 @@
+/* Tablet landscape */
+@media (max-width: 1120px) {
+  .console-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .partner-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .header-inner {
+    padding: 0 22px;
+  }
+
+  .page {
+    padding: 26px 22px 56px;
+  }
+
+  .order-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .form-actions {
+    grid-column: 1 / -1;
+    padding-top: 0;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+  }
+}
+
+/* Small tablet / large phone */
+@media (max-width: 900px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .login-hero {
+    display: none;
+  }
+
+  .login-panel {
+    min-height: 100vh;
+    padding: 32px 20px;
+  }
+
+  .login-mobile-brand {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .login-card {
+    max-width: 440px;
+    padding: 28px;
+  }
+
+  .sync-indicator {
+    display: none;
+  }
+
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel-head {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+
+  .search-box input {
+    width: 100%;
+  }
+
+  /* Orders table becomes cards */
+  .table-card {
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .orders-table,
+  .orders-table tbody {
+    display: block;
+  }
+
+  .orders-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .orders-table tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  .orders-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px 16px;
+    padding: 15px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+
+  .orders-table tr.is-live {
+    border-color: #f2c9cd;
+    box-shadow: inset 3px 0 0 var(--brand);
+  }
+
+  .orders-table tr.is-live td:first-child {
+    box-shadow: none;
+  }
+
+  .orders-table td {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    font-size: 13px;
+  }
+
+  .orders-table td::before {
+    content: attr(data-label);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .orders-table .cell-order {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .orders-table .cell-order::before,
+  .orders-table .cell-action::before {
+    display: none;
+  }
+
+  .orders-table .cell-items {
+    grid-column: 1 / -1;
+    max-width: none;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .orders-table .cell-action {
+    grid-column: 1 / -1;
+  }
+
+  .select-compact {
+    width: 100%;
+    max-width: none;
+    height: 38px;
+  }
+}
+
+/* Phone */
+@media (max-width: 640px) {
+  .header-inner {
+    height: 60px;
+    padding: 0 16px;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    font-size: 19px;
+    border-radius: 9px;
+  }
+
+  .brand-wordmark strong {
+    font-size: 15px;
+  }
+
+  .user-chip {
+    padding: 2px;
+    border: 0;
+    background: transparent;
+    margin-left: 0;
+  }
+
+  .user-meta {
+    display: none;
+  }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .btn-icon-only {
+    width: 38px;
+    height: 38px;
+  }
+
+  .page {
+    padding: 20px 16px calc(48px + env(safe-area-inset-bottom));
+  }
+
+  .page-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .page-head h1 {
+    font-size: 26px;
+  }
+
+  .page-actions {
+    width: 100%;
+  }
+
+  .page-actions .btn {
+    width: 100%;
+  }
+
+  .stat-grid {
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .stat-card {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .stat-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .stat-value {
+    font-size: 23px;
+  }
+
+  .stat-hint {
+    display: none;
+  }
+
+  .order-form-card,
+  .rider-rail,
+  .orders-panel {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .order-form {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .form-actions {
+    grid-column: auto;
+  }
+
+  .filter-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .filter-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    flex: 0 0 auto;
+  }
+
+  .orders-table tr {
+    padding: 13px;
+  }
+
+  .stepper {
+    margin: 18px 0;
+  }
+
+  .stepper-node {
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
+  }
+
+  .stepper-step::before {
+    top: 12px;
+  }
+
+  .stepper-label {
+    font-size: 9.5px;
+  }
+
+  .partner-order {
+    padding: 18px;
+  }
+
+  .partner-order-head h2 {
+    font-size: 20px;
+  }
+
+  .order-meta {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .rider-hero {
+    flex-wrap: wrap;
+    padding: 18px;
+    gap: 14px;
+  }
+
+  .hero-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    font-size: 17px;
+  }
+
+  .hero-text h1 {
+    font-size: 22px;
+  }
+
+  .availability {
+    margin-left: auto;
+  }
+
+  .history-card {
+    padding: 16px;
+  }
+
+  .toast-viewport {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: auto;
+  }
+
+  .login-panel {
+    padding: 24px 16px;
+  }
+
+  .login-card {
+    padding: 24px 20px;
+    border-radius: 18px;
+  }
+
+  .login-card-head h2 {
+    font-size: 22px;
+  }
+
+  .login-mobile-brand {
+    margin-bottom: 16px;
+  }
+
+  .notice {
+    font-size: 12px;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 380px) {
+  .brand-wordmark {
+    display: none;
+  }
+
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .order-meta {
+    grid-template-columns: 1fr;
+  }
+}

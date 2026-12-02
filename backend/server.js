@@ -1,29 +1,46 @@
-// Zomato Ops Pro – Smart Kitchen + Delivery Hub (MERN Backend)
-const express = require('express');
-const cors = require('cors');
+const config = require('./src/config/env');
+const { connectDB, disconnectDB } = require('./src/config/db');
+const { seedDemoUsers } = require('./src/scripts/seedData');
+const app = require('./src/app');
 
-require('dotenv').config();
+let server;
 
-// Import routes
-const orderRoutes = require('./routes/orderRoutes');
-const authRoutes = require('./routes/authRoutes');
+async function start() {
+  await connectDB(config.mongoUri);
 
-// Import database connection
-const connectDB = require('./config/db');
+  if (config.autoSeed) {
+    await seedDemoUsers({ quiet: true });
+  }
 
-const app = express();
+  server = app.listen(config.port, () => {
+    console.log(`API listening on http://localhost:${config.port} (${config.nodeEnv})`);
+  });
+}
 
-// Middleware
-app.use(cors());
-app.use(express.json());
+async function shutdown(signal) {
+  console.log(`\n${signal} received, shutting down gracefully...`);
+  if (server) {
+    server.close(async () => {
+      await disconnectDB();
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 10000).unref();
+  } else {
+    await disconnectDB();
+    process.exit(0);
+  }
+}
 
-// Routes
-app.use('/api/orders', orderRoutes);
-app.use('/api', authRoutes);
+['SIGINT', 'SIGTERM'].forEach((signal) => {
+  process.on(signal, () => shutdown(signal));
+});
 
-// Connect to MongoDB and start server
-const PORT = process.env.PORT || 5000;
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled promise rejection:', reason);
+  process.exit(1);
+});
 
-connectDB().then(() => {
-  app.listen(PORT, () => console.log(`Backend running on port ${PORT}`));
+start().catch((error) => {
+  console.error('Failed to start API:', error.message);
+  process.exit(1);
 });

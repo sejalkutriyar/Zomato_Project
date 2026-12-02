@@ -1,7 +1,7 @@
-nav_node_modules
 node_modules
 .env
 dist
 build
 .DS_Store
 User_Data_Dir
+.tmp/
