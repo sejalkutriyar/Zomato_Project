@@ -9,7 +9,8 @@ role-based access.
 
 ## Highlights
 
-- **JWT authentication** with bcrypt password hashing and role-based routes (`manager`, `partner`).
+- **JWT authentication** with bcrypt password hashing and role-based routes (`manager`, `partner`),
+  including self-service rider sign-up and optional Google sign-in.
 - **Atomic rider assignment** — a rider can only hold one active order (enforced with a partial
   unique index plus a conditional `findOneAndUpdate`, so two managers cannot double-book a rider).
 - **Sequential delivery flow** — `PREP → PICKED → ON_ROUTE → DELIVERED`, with server-side
@@ -43,7 +44,7 @@ Zomato_Project/
       ├─ components/           # header, table, cards, forms, guards, skeletons…
       ├─ context/              # AuthProvider, ToastProvider
       ├─ hooks/                # useOrders, usePartners, useAuth, useToast
-      ├─ pages/                # Login, ManagerDashboard, PartnerDashboard, NotFound
+      ├─ pages/                # Login, Signup, ManagerDashboard, PartnerDashboard, NotFound
       ├─ styles/               # base tokens, app styles, responsive rules
       └─ utils/                # status metadata, formatting helpers
 ```
@@ -76,6 +77,24 @@ On first boot with `AUTO_SEED=true`, demo accounts are created if the users coll
 
 > Change or remove demo credentials before any public deployment (`AUTO_SEED=false` in production).
 
+Riders can also self-register at `/signup`; a free partner ID is allocated automatically and the
+new rider appears in the manager's availability list. Manager accounts stay ops-controlled and
+cannot be created from the public form. Registration is capped at 10 accounts per hour per IP.
+
+### Google sign-in (optional)
+
+1. Create an OAuth 2.0 **Web application** client in Google Cloud Console and add your origins
+   (`http://localhost:5173` and your deployed frontend) under *Authorized JavaScript origins*.
+2. Set `GOOGLE_CLIENT_ID` (backend) and `VITE_GOOGLE_CLIENT_ID` (frontend) to the same client ID.
+3. Link the Google email to an existing console account:
+
+   ```bash
+   cd backend
+   npm run link-google -- manager you@gmail.com
+   ```
+
+Google is only a second way to sign in — it never creates new manager or rider accounts.
+
 ## Environment variables
 
 ### Backend (`backend/.env`)
@@ -89,6 +108,7 @@ On first boot with `AUTO_SEED=true`, demo accounts are created if the users coll
 | `NODE_ENV`      | no       | `development` / `production`.                                      |
 | `CORS_ORIGINS`  | no       | Comma-separated allowed origins. Required in production.           |
 | `AUTO_SEED`     | no       | `true` seeds demo accounts when the users collection is empty.     |
+| `GOOGLE_CLIENT_ID` | no    | OAuth 2.0 Web client ID. Enables Google sign-in; must match the frontend value. |
 
 Generate a secret:
 
@@ -101,6 +121,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 | Variable       | Description                                                                 |
 |----------------|-----------------------------------------------------------------------------|
 | `VITE_API_URL` | Full API base URL **including `/api`** (e.g. `https://api.example.com/api`). Leave empty locally to use the Vite proxy. |
+| `VITE_GOOGLE_CLIENT_ID` | Same OAuth 2.0 Web client ID as the backend. Enables the "Continue with Google" button. |
 
 ## API
 
@@ -109,6 +130,8 @@ All routes are under `/api`. Protected routes expect `Authorization: Bearer <tok
 | Method | Route                              | Access           | Purpose                                  |
 |--------|------------------------------------|------------------|------------------------------------------|
 | POST   | `/auth/login`                      | public           | Exchange credentials for a JWT.          |
+| POST   | `/auth/register`                   | public           | Create a rider account (rate-limited; managers are provisioned by ops). |
+| POST   | `/auth/google`                     | public           | Exchange a Google access token for a JWT (linked accounts only). |
 | GET    | `/auth/me`                         | any authenticated| Current user profile.                    |
 | GET    | `/orders`                          | manager          | List orders; supports `status` + `search`.|
 | POST   | `/orders`                          | manager          | Create an order (auto-generated ID).     |

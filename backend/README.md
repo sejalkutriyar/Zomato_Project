@@ -32,6 +32,7 @@ curl http://localhost:5000/api/health
 | `npm start`         | Start in production mode.                           |
 | `npm run seed`      | Create/update demo accounts.                        |
 | `npm run normalize` | Repair legacy order documents (times, rider names, active flags). |
+| `npm run link-google -- <username> <email>` | Link a Google email to an existing account so it can use Google sign-in. |
 
 ## Layout
 
@@ -57,6 +58,8 @@ Base path `/api`. Protected routes require `Authorization: Bearer <token>`.
 | Method | Route                       | Access            |
 |--------|-----------------------------|-------------------|
 | POST   | `/auth/login`               | public            |
+| POST   | `/auth/register`            | public (rider only, 10/hour per IP) |
+| POST   | `/auth/google`              | public            |
 | GET    | `/auth/me`                  | authenticated     |
 | GET    | `/orders`                   | manager           |
 | POST   | `/orders`                   | manager           |
@@ -73,11 +76,16 @@ Base path `/api`. Protected routes require `Authorization: Bearer <token>`.
 - A rider can hold only one active order; assignment is atomic and returns `409` when the rider is busy.
 - Riders may only update their own orders.
 - Delivering an order frees the rider for the next assignment.
+- Public sign-up creates rider accounts only and allocates the next free partner ID atomically;
+  manager accounts cannot be created through the API.
 
 ## Security
 
 - Passwords hashed with bcrypt; JWT signed with `JWT_SECRET` and expiring after `JWT_EXPIRES_IN`.
-- Helmet headers, CORS allow-list, compression, 16 kB JSON limit, global + login rate limits.
+- Helmet headers, CORS allow-list, compression, 16 kB JSON limit, global + login + registration
+  rate limits.
+- Google sign-in verifies the access token against Google's tokeninfo endpoint, checks the audience
+  and requires a linked, active account — it never creates users.
 - `.env` is git-ignored — commit only `.env.example`.
 
 ## Demo accounts (auto-seeded in development)

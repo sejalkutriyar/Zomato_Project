@@ -5,6 +5,7 @@ import LoginPage from './pages/LoginPage';
 import ManagerDashboard from './pages/ManagerDashboard';
 import NotFoundPage from './pages/NotFoundPage';
 import PartnerDashboard from './pages/PartnerDashboard';
+import SignupPage from './pages/SignupPage';
 import { useAuth } from './hooks/useAuth';
 import { getDashboardPath } from './utils/format';
 
@@ -20,6 +21,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/signup" element={<SignupPage />} />
       <Route path="/" element={<HomeRedirect />} />
       <Route
         path="/manager"

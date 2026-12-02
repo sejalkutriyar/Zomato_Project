@@ -13,6 +13,7 @@ const userSchema = new mongoose.Schema(
       maxlength: 30,
     },
     name: { type: String, required: true, trim: true, maxlength: 60 },
+    email: { type: String, lowercase: true, trim: true, maxlength: 190 },
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ['manager', 'partner'], required: true },
     partnerId: { type: Number, default: null },
@@ -26,6 +27,8 @@ userSchema.index(
   { partnerId: 1 },
   { unique: true, partialFilterExpression: { role: 'partner' } }
 );
+
+userSchema.index({ email: 1 }, { unique: true, sparse: true });
 
 userSchema.pre('validate', function enforcePartnerId(next) {
   if (this.role === 'partner' && !Number.isInteger(this.partnerId)) {
@@ -46,6 +49,7 @@ userSchema.methods.toPublicJSON = function toPublicJSON() {
     id: this._id.toString(),
     username: this.username,
     name: this.name,
+    email: this.email || null,
     role: this.role,
     partnerId: this.partnerId,
   };

@@ -389,6 +389,15 @@
     display: none;
   }
 
+  .role-option {
+    gap: 7px;
+    padding: 8px;
+  }
+
+  .role-option-text small {
+    display: none;
+  }
+
   .stat-grid {
     grid-template-columns: 1fr;
   }

@@ -39,6 +39,7 @@ const config = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '12h',
   corsOrigins: parseOrigins(process.env.CORS_ORIGINS),
   autoSeed: (process.env.AUTO_SEED || (isProduction ? 'false' : 'true')) === 'true',
+  googleClientId: (process.env.GOOGLE_CLIENT_ID || '').trim(),
   demoManagerPassword: process.env.DEMO_MANAGER_PASSWORD || 'manager123',
   demoRiderPassword: process.env.DEMO_RIDER_PASSWORD || 'rider123',
 };

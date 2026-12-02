@@ -43,12 +43,34 @@ export default function AuthProvider({ children }) {
     return data.user;
   }, []);
 
+  const loginWithGoogle = useCallback(async (accessToken) => {
+    const { data } = await api.post('/auth/google', { accessToken });
+    storeToken(data.token);
+    setAuth({ status: 'authenticated', user: data.user });
+    return data.user;
+  }, []);
+
+  const register = useCallback(async ({ name, username, password }) => {
+    const { data } = await api.post('/auth/register', {
+      name,
+      username,
+      password,
+      role: 'partner',
+    });
+    storeToken(data.token);
+    setAuth({ status: 'authenticated', user: data.user });
+    return data.user;
+  }, []);
+
   const logout = useCallback(() => {
     clearToken();
     setAuth({ status: 'anonymous', user: null });
   }, []);
 
-  const value = useMemo(() => ({ ...auth, login, logout }), [auth, login, logout]);
+  const value = useMemo(
+    () => ({ ...auth, login, loginWithGoogle, register, logout }),
+    [auth, login, loginWithGoogle, register, logout]
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

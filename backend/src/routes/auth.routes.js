@@ -14,7 +14,17 @@ const loginLimiter = rateLimit({
   message: { message: 'Too many failed sign-in attempts. Try again in a few minutes.' },
 });
 
+const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { message: 'Too many accounts created from this network. Try again later.' },
+});
+
 router.post('/login', loginLimiter, authController.login);
+router.post('/google', loginLimiter, authController.googleLogin);
+router.post('/register', registerLimiter, authController.register);
 router.get('/me', authenticate, authController.me);
 
 module.exports = router;
