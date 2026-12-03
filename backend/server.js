@@ -12,8 +12,8 @@ async function start() {
     await seedDemoUsers({ quiet: true });
   }
 
-  server = app.listen(config.port, () => {
-    console.log(`API listening on http://localhost:${config.port} (${config.nodeEnv})`);
+  server = app.listen(config.port, '0.0.0.0', () => {
+    console.log(`API listening on http://0.0.0.0:${config.port} (${config.nodeEnv})`);
   });
 }
 
